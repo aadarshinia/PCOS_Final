@@ -295,6 +295,8 @@ body::after{
 
     border-right:1px solid rgba(255,255,255,.3);
 
+    overflow-y:auto;
+
 }
 
 .logo{
@@ -2489,6 +2491,210 @@ select:focus{
 .library-hidden {
     display: none !important;
 }
+.library-disclaimer {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-left: 4px solid var(--primary, #8b6bb5);
+    border-radius: 8px;
+    background: var(--background2, rgba(139,107,181,.08));
+    line-height: 1.55;
+    font-size: .92rem;
+}
+.article-view {
+    scroll-margin-top: 20px;
+    line-height: 1.7;
+}
+.article-view h3 { margin-top: 22px; }
+.article-view li { margin: 7px 0; }
+
+
+
+/* ======================================================
+   RESPONSIVE CARD SIZING + OVERLAP PREVENTION
+   Keeps cards inside their parent and gives each grid
+   item enough room to wrap instead of colliding.
+====================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { width: 100%; max-width: 100%; }
+body { min-width: 0; }
+.main, .page, section, .glass, .card, .form-card,
+.result-card, .welcome, .tip, .chat-container,
+#library-grid, #article-box {
+    min-width: 0;
+    max-width: 100%;
+}
+.main {
+    width: calc(100% - 280px);
+}
+.summary, .assessment-grid, .form-grid, .checkbox-grid,
+.tracker-container, #library-grid, #recent-list,
+.actions, .stats-grid, .content-grid, .dashboard-grid {
+    min-width: 0;
+    align-items: stretch;
+    gap: clamp(14px, 2vw, 24px);
+}
+.summary, .assessment-grid, .form-grid, .checkbox-grid,
+.tracker-container, #library-grid, .stats-grid,
+.content-grid, .dashboard-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+}
+#library-grid > *, .summary > *, .assessment-grid > *,
+.form-grid > *, .checkbox-grid > *, .tracker-container > * {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+}
+.card, .form-card, .result-card, .tip, .welcome,
+.chat-container, .glass {
+    height: auto;
+    overflow-wrap: anywhere;
+}
+.library-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 100%;
+    padding: clamp(18px, 2.2vw, 26px);
+}
+.library-card h3 { line-height: 1.3; overflow-wrap: anywhere; }
+.library-card p, .library-card li { line-height: 1.55; }
+.library-card .library-btn { margin-top: auto; max-width: 100%; }
+.card:hover { transform: translateY(-3px); }
+h1, h2, h3, h4, p, label, li, a, span {
+    overflow-wrap: anywhere;
+}
+input, select, textarea, button {
+    min-width: 0;
+    max-width: 100%;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+select, textarea { width: 100%; }
+canvas, img, svg { max-width: 100%; }
+.article-view { width: 100%; }
+.article-view img, .article-view table { max-width: 100%; }
+.article-view table { display: block; overflow-x: auto; }
+
+@media (min-width: 901px) {
+    .sidebar { width: 260px; }
+    .main { margin-left: 260px; width: calc(100% - 260px); }
+}
+@media (max-width: 900px) {
+    body { display: block; }
+    .sidebar { width: 100%; position: relative; height: auto; }
+    .main { width: 100%; margin-left: 0; padding: clamp(16px, 4vw, 28px); }
+    .menu { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); }
+    .menu button { min-width: 0; padding: 12px; }
+}
+@media (max-width: 560px) {
+    .summary, .assessment-grid, .form-grid, .checkbox-grid,
+    .tracker-container, #library-grid, .stats-grid,
+    .content-grid, .dashboard-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .card, .form-card, .welcome { padding: 18px; }
+    .library-card { padding: 18px; }
+}
+
+
+
+/* ==========================
+   COMMUNITY RESOURCE DIRECTORY
+========================== */
+.resource-directory-controls {
+    display: grid;
+    grid-template-columns: 1fr minmax(220px, 320px);
+    gap: 10px 18px;
+    align-items: center;
+    padding: 24px;
+    margin-bottom: 24px;
+    border-radius: 24px;
+}
+.resource-directory-controls label {
+    font-weight: 600;
+    color: var(--text);
+}
+.resource-directory-controls input,
+.resource-directory-controls select {
+    width: 100%;
+    min-width: 0;
+    padding: 14px 16px;
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+    background: rgba(255,255,255,.55);
+    color: var(--text);
+    font: inherit;
+}
+.resource-directory-controls input:focus,
+.resource-directory-controls select:focus {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+.resource-results-count {
+    grid-column: 1 / -1;
+    color: var(--text-light);
+    font-size: 13px;
+}
+.community-resource-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 22px;
+    align-items: stretch;
+}
+.community-resource-card {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 26px;
+    border-radius: 24px;
+}
+.community-resource-card h3 {
+    color: var(--primary-dark);
+    font-family: Fraunces, serif;
+    font-size: 21px;
+    line-height: 1.35;
+}
+.community-resource-card p {
+    color: var(--text-light);
+    line-height: 1.65;
+}
+.resource-category-label {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    background: rgba(167,107,235,.14);
+    color: var(--primary-dark);
+    font-size: 12px;
+    font-weight: 700;
+}
+.community-resource-card .resource-link {
+    display: inline-block;
+    margin-top: auto;
+    padding-top: 8px;
+    color: var(--primary-dark);
+    font-weight: 700;
+    line-height: 1.5;
+    text-decoration: none;
+}
+.community-resource-card .resource-link:hover {
+    text-decoration: underline;
+}
+.community-resource-card .resource-source-note {
+    font-size: 12px;
+    opacity: .85;
+}
+.community-resource-card[hidden] {
+    display: none !important;
+}
+@media (max-width: 650px) {
+    .resource-directory-controls {
+        grid-template-columns: 1fr;
+    }
+    .resource-results-count {
+        grid-column: auto;
+    }
+}
 
 </style>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -2540,6 +2746,10 @@ select:focus{
 
         </button>
 
+        <button data-page="appointment">
+            📝 Appointment Prep
+        </button>
+
         <button 
         data-page="analytics">
 
@@ -2551,6 +2761,13 @@ select:focus{
         data-page="library">
 
             📚 Library
+
+        </button>
+
+        <button
+        data-page="resources">
+
+            🌐 Community Resources
 
         </button>
 
@@ -4055,6 +4272,55 @@ Start tracking your symptoms.
 ========================== -->
 
 
+
+<!-- ==========================
+     APPOINTMENT PREPARATION TOOL
+========================== -->
+<section id="appointment" class="page">
+  <div class="welcome glass">
+    <h1>📝 Appointment Preparation</h1>
+    <p>Organize what you want to discuss with your healthcare professional. Your symptom history can be included automatically from your PCOS Compass tracker.</p>
+  </div>
+  <div class="assessment-grid">
+    <div class="form-card glass">
+      <h2>1. Your appointment</h2>
+      <label for="appt-date">Appointment date (optional)</label>
+      <input id="appt-date" type="date">
+      <label for="appt-provider">Healthcare professional / clinic (optional)</label>
+      <input id="appt-provider" type="text" maxlength="120" placeholder="Name or clinic">
+      <label for="appt-main-concern">Main reason for the visit</label>
+      <textarea id="appt-main-concern" placeholder="What would you most like help discussing?"></textarea>
+      <label for="appt-symptoms">Symptoms or changes you want to discuss</label>
+      <textarea id="appt-symptoms" placeholder="When did they start? How often do they happen? What has changed?"></textarea>
+      <label for="appt-medications">Medications and supplements</label>
+      <textarea id="appt-medications" placeholder="Include names and doses if you know them. Do not stop or change medication based on this tool."></textarea>
+      <label for="appt-history">Relevant health history or previous tests</label>
+      <textarea id="appt-history" placeholder="Previous diagnoses, test dates/results you want to ask about, or relevant family history."></textarea>
+    </div>
+    <div class="form-card glass">
+      <h2>2. Questions to ask</h2>
+      <p style="color:var(--text-light);line-height:1.7;margin-bottom:12px;">Select any prompts that would be useful, then add your own questions.</p>
+      <label class="checkbox"><input type="checkbox" class="appt-question" value="What could be contributing to the symptoms I have noticed?"> What could be contributing to my symptoms?</label>
+      <label class="checkbox"><input type="checkbox" class="appt-question" value="What other conditions may cause similar symptoms?"> Could other conditions cause similar symptoms?</label>
+      <label class="checkbox"><input type="checkbox" class="appt-question" value="Are any tests appropriate for my situation, and what would the results mean?"> Are any tests appropriate for me?</label>
+      <label class="checkbox"><input type="checkbox" class="appt-question" value="What treatment or support options are available for my concerns?"> What care or support options are available?</label>
+      <label class="checkbox"><input type="checkbox" class="appt-question" value="What should I monitor, and when should I follow up?"> What should I monitor, and when should I follow up?</label>
+      <label for="appt-custom-questions">My own questions</label>
+      <textarea id="appt-custom-questions" placeholder="Add any other questions you want to remember."></textarea>
+      <h2 style="margin-top:28px;">3. Symptom tracker history</h2>
+      <p style="color:var(--text-light);line-height:1.7;">Your latest saved tracker entries can be included in the report. Only your logged-in account's entries are requested.</p>
+      <button type="button" class="primary-btn" style="margin-top:16px;" onclick="loadAppointmentHistory()">Load my tracker history</button>
+      <div id="appt-history-status" role="status" style="margin-top:12px;color:var(--text-light);">Tracker history has not been loaded yet.</div>
+    </div>
+  </div>
+  <div class="tip glass" style="margin-top:28px;">
+    <h2>4. Your appointment summary</h2>
+    <p style="margin-bottom:18px;">Generate a printable copy to review or bring to your appointment. Check it for accuracy before sharing.</p>
+    <button type="button" class="primary-btn" onclick="printAppointmentSummary()">Print / Save as PDF</button>
+    <p style="font-size:13px;margin-top:16px;">Privacy: This tool prepares a summary in your browser. It does not send the summary to a clinic or provide a diagnosis. Share only what you choose.</p>
+  </div>
+</section>
+
 <section
 id="analytics"
 class="page">
@@ -4315,6 +4581,10 @@ Learn about PCOS, hormones, lifestyle habits, and wellness support.
 
 </p>
 
+<p class="library-disclaimer">
+  Educational information only. It is not a diagnosis or a substitute for
+  individualized care from a qualified healthcare professional.
+</p>
 
 </div>
 <div class="card glass" id="continue-reading-card" style="display:none;">
@@ -4389,7 +4659,7 @@ style="display:none;">
     </div>
 
     <p id="progress-text">
-        0 of 4 articles completed
+        0 of 8 articles completed
     </p>
 
     <div id="achievement-list">
@@ -4397,18 +4667,6 @@ style="display:none;">
     </div>
 
 </div>
-<div
-class="card glass"
-id="recent-section">
-
-    <h3>🕒 Recently Viewed</h3>
-
-    <div id="recent-list">
-
-    </div>
-
-</div>
-
 <div
     class="summary"
     id="library-grid">
@@ -4615,7 +4873,49 @@ id="recent-section">
 
     </div>
 
+    <!-- Mental wellbeing -->
+    <div class="card glass library-card" data-category="support" data-search="mental wellbeing stress anxiety mood emotional support self care">
+        <span class="badge beginner">Beginner</span>
+        <h3>💜 PCOS & Emotional Well-Being</h3>
+        <p class="reading-time">📖 5 min read</p>
+        <p>Explore the connection between PCOS, emotional well-being, stress, and finding support.</p>
+        <ul><li>✓ Emotional well-being</li><li>✓ Support systems</li><li>✓ When to seek help</li></ul>
+        <button class="library-btn" onclick="showArticle('wellbeing')">Read Article →</button>
+    </div>
+
+    <!-- Understanding tests -->
+    <div class="card glass library-card" data-category="treatment" data-search="blood tests ultrasound hormone lab results diagnosis testing healthcare">
+        <span class="badge intermediate">Intermediate</span>
+        <h3>🧪 Understanding PCOS Tests</h3>
+        <p class="reading-time">📖 6 min read</p>
+        <p>Learn why healthcare professionals may consider different tests and how results are interpreted.</p>
+        <ul><li>✓ Blood tests</li><li>✓ Ultrasound</li><li>✓ Interpreting results</li></ul>
+        <button class="library-btn" onclick="showArticle('tests')">Read Article →</button>
+    </div>
+
+    <!-- Appointment preparation -->
+    <div class="card glass library-card" data-category="support" data-search="doctor appointment questions prepare healthcare visit symptoms notes">
+        <span class="badge beginner">Beginner</span>
+        <h3>📝 Preparing for an Appointment</h3>
+        <p class="reading-time">📖 4 min read</p>
+        <p>Organize questions and information you may want to discuss with a healthcare professional.</p>
+        <ul><li>✓ Questions to ask</li><li>✓ Symptom notes</li><li>✓ Follow-up planning</li></ul>
+        <button class="library-btn" onclick="showArticle('appointment')">Read Article →</button>
+    </div>
+
+    <!-- Myths and facts -->
+    <div class="card glass library-card" data-category="basics" data-search="myths facts misconceptions fertility weight symptoms diagnosis">
+        <span class="badge beginner">Beginner</span>
+        <h3>🔎 PCOS Myths & Facts</h3>
+        <p class="reading-time">📖 5 min read</p>
+        <p>Separate common misconceptions from evidence-informed information about PCOS.</p>
+        <ul><li>✓ Individual differences</li><li>✓ Fertility misconceptions</li><li>✓ Diagnosis facts</li></ul>
+        <button class="library-btn" onclick="showArticle('myths')">Read Article →</button>
+    </div>
+
 </div>
+
+<p id="library-empty" class="card glass" style="display:none;">No articles match your search. Try another keyword or choose a different category.</p>
 
 <div
 id="article-box"
@@ -4671,6 +4971,113 @@ style="display:none;">
 </section>
 
 
+
+<!-- ==========================
+     COMMUNITY RESOURCES DIRECTORY
+========================== -->
+<section id="resources" class="page">
+
+  <div class="welcome glass">
+    <h1>🌐 Community Resources</h1>
+    <p>Explore trusted organizations and services for PCOS education, support, healthcare access, and research. Each listing links to the organization that maintains the resource.</p>
+    <p class="library-disclaimer">PCOS Compass is an independent educational project. Listing an organization does not imply partnership, sponsorship, or endorsement. External resources are maintained by their respective organizations.</p>
+  </div>
+
+  <div class="resource-directory-controls glass">
+    <label for="resource-search">Search resources</label>
+    <input id="resource-search" type="search" placeholder="Search by topic, organization, or service..." autocomplete="off">
+    <label for="resource-category">Filter by category</label>
+    <select id="resource-category">
+      <option value="all">All categories</option>
+      <option value="education">PCOS education</option>
+      <option value="care">Healthcare and care access</option>
+      <option value="support">Community support</option>
+      <option value="research">Research</option>
+    </select>
+    <p id="resource-results-count" class="resource-results-count" aria-live="polite">Showing all resources</p>
+  </div>
+
+  <div id="community-resource-grid" class="community-resource-grid">
+
+    <article class="card glass community-resource-card" data-resource-category="education" data-resource-search="NICHD NIH national institute child health human development PCOS symptoms causes diagnosis treatment research">
+      <span class="resource-category-label">PCOS education</span>
+      <h3>National Institute of Child Health and Human Development (NICHD)</h3>
+      <p>Federal health information about PCOS, including symptoms, possible causes, diagnosis, treatment, and ongoing research.</p>
+      <a class="resource-link" href="https://www.nichd.nih.gov/health/topics/pcos" target="_blank" rel="noopener noreferrer">Visit NICHD PCOS information ↗</a>
+      <p class="resource-source-note">Source: National Institutes of Health</p>
+    </article>
+
+    <article class="card glass community-resource-card" data-resource-category="education" data-resource-search="Office on Women's Health womens health government PCOS fact sheet symptoms treatment health information">
+      <span class="resource-category-label">PCOS education</span>
+      <h3>Office on Women's Health</h3>
+      <p>A plain-language overview of PCOS, including how it may affect health and where to find additional information.</p>
+      <a class="resource-link" href="https://womenshealth.gov/a-z-topics/polycystic-ovary-syndrome" target="_blank" rel="noopener noreferrer">Visit the PCOS information page ↗</a>
+      <p class="resource-source-note">Source: U.S. Department of Health and Human Services</p>
+    </article>
+
+    <article class="card glass community-resource-card" data-resource-category="education" data-resource-search="MedlinePlus National Library Medicine PCOS diagnosis tests treatment plain language health information">
+      <span class="resource-category-label">PCOS education</span>
+      <h3>MedlinePlus</h3>
+      <p>Patient-friendly health information from the National Library of Medicine, with links to related topics such as diagnosis, tests, and treatment.</p>
+      <a class="resource-link" href="https://medlineplus.gov/polycysticovarysyndrome.html" target="_blank" rel="noopener noreferrer">Explore MedlinePlus PCOS resources ↗</a>
+      <p class="resource-source-note">Source: U.S. National Library of Medicine</p>
+    </article>
+
+    <article class="card glass community-resource-card" data-resource-category="care" data-resource-search="American College Obstetricians Gynecologists ACOG patient FAQ PCOS healthcare professional questions">
+      <span class="resource-category-label">Healthcare information</span>
+      <h3>American College of Obstetricians and Gynecologists (ACOG)</h3>
+      <p>A patient-focused FAQ that can help readers prepare questions and have informed conversations with a healthcare professional.</p>
+      <a class="resource-link" href="https://www.acog.org/womens-health/faqs/polycystic-ovary-syndrome-pcos" target="_blank" rel="noopener noreferrer">Read ACOG's PCOS FAQ ↗</a>
+      <p class="resource-source-note">Source: ACOG</p>
+    </article>
+
+    <article class="card glass community-resource-card" data-resource-category="support" data-resource-search="PCOS Challenge National Polycystic Ovary Syndrome Association education support groups events adolescents adults community">
+      <span class="resource-category-label">Community support</span>
+      <h3>PCOS Challenge</h3>
+      <p>A PCOS-focused organization offering educational programming, events, advocacy, and support resources for adults and adolescents affected by PCOS.</p>
+      <a class="resource-link" href="https://pcoschallenge.org/" target="_blank" rel="noopener noreferrer">Explore PCOS Challenge ↗</a>
+      <p class="resource-source-note">Source: PCOS Challenge</p>
+    </article>
+
+    <article class="card glass community-resource-card" data-resource-category="support" data-resource-search="RESOLVE National Infertility Association support groups community information infertility">
+      <span class="resource-category-label">Community support</span>
+      <h3>RESOLVE: The National Infertility Association</h3>
+      <p>Information and community support for people and families affected by infertility, including ways to find support groups.</p>
+      <a class="resource-link" href="https://resolve.org/get-help/find-a-support-group/" target="_blank" rel="noopener noreferrer">Find RESOLVE support groups ↗</a>
+      <p class="resource-source-note">Source: RESOLVE</p>
+    </article>
+
+    <article class="card glass community-resource-card" data-resource-category="care" data-resource-search="HRSA Find a Health Center community health center healthcare access location services">
+      <span class="resource-category-label">Healthcare access</span>
+      <h3>HRSA Find a Health Center</h3>
+      <p>Use this federal locator to search for nearby health centers. Contact a center directly to ask about available services, insurance, and fees.</p>
+      <a class="resource-link" href="https://findahealthcenter.hrsa.gov/" target="_blank" rel="noopener noreferrer">Search for a health center ↗</a>
+      <p class="resource-source-note">Source: Health Resources and Services Administration</p>
+    </article>
+
+    <article class="card glass community-resource-card" data-resource-category="research" data-resource-search="ClinicalTrials.gov research studies PCOS clinical trials study information eligibility">
+      <span class="resource-category-label">Research</span>
+      <h3>ClinicalTrials.gov</h3>
+      <p>A U.S. government database where readers can learn about research studies related to PCOS. A listing does not mean a study is appropriate for everyone; discuss research questions with a qualified healthcare professional.</p>
+      <a class="resource-link" href="https://clinicaltrials.gov/search?cond=Polycystic%20Ovary%20Syndrome" target="_blank" rel="noopener noreferrer">Explore PCOS research studies ↗</a>
+      <p class="resource-source-note">Source: U.S. National Library of Medicine</p>
+    </article>
+
+  </div>
+
+  <div id="resource-empty-state" class="empty-state" style="display:none; margin-top:24px;">
+    <div class="icon">🔎</div>
+    <h3>No matching resources found</h3>
+    <p>Try a different search term or select another category.</p>
+  </div>
+
+  <div class="tip glass" style="margin-top:28px;">
+    <h2>💡 A note about using these resources</h2>
+    <p>Online resources can help you prepare questions and learn terminology, but they cannot evaluate your individual health. Check the date and source of health information, and discuss personal concerns with a qualified healthcare professional. If you are under 18, involve a trusted parent, guardian, or adult when navigating healthcare services or research opportunities.</p>
+  </div>
+</section>
+
+
 <!-- ==========================
      AI CHAT PAGE
 ========================== -->
@@ -4699,6 +5106,9 @@ Ask questions about PCOS, symptoms, lifestyle, and general health education.
 
 </p>
 
+<p class="chat-privacy-note" style="margin-top:12px; padding:12px 14px; border-radius:12px; background:rgba(167,107,235,.10); font-size:13px; line-height:1.6;">
+<strong>Privacy:</strong> Your symptom-tracker entries are not automatically shared with the assistant. Messages you send here are processed by Groq to generate a response. Avoid entering names, addresses, school details, or other identifying information. This tool provides education, not medical care.
+</p>
 
 </div>
 
@@ -6000,7 +6410,7 @@ function updateContinueReading(){
     const lastArticle =
         localStorage.getItem("lastArticle");
 
-    if(!lastArticle){
+    if(!lastArticle || !articles[lastArticle]){
 
         card.style.display = "none";
         return;
@@ -6062,17 +6472,7 @@ function markArticleRead(){
 }
 function updateProgress(){
 
-    const completed =
-
-        JSON.parse(
-
-            localStorage.getItem(
-
-                "completedArticles"
-
-            )
-
-        ) || [];
+    const completed = getStoredList("completedArticles").filter(key => articles[key]);
 
     const total =
 
@@ -6112,7 +6512,7 @@ function updateProgress(){
 
         " articles completed";
 
-    updateAchievements();
+    updateLibraryAchievements();
 
 }
 function updateLibraryAchievements(){
@@ -6170,6 +6570,10 @@ function updateLibraryAchievements(){
     }
 
 }
+function updateAchievements() {
+    updateLibraryAchievements();
+}
+
 function updateRecentlyViewed(){
 
     const container =
@@ -6186,17 +6590,7 @@ function updateRecentlyViewed(){
 
     }
 
-    let recent =
-
-        JSON.parse(
-
-            localStorage.getItem(
-
-                "recentArticles"
-
-            )
-
-        ) || [];
+    let recent = getStoredList("recentArticles").filter(key => articles[key]);
 
     container.innerHTML="";
 
@@ -8100,7 +8494,8 @@ async function sendMessage(){
 
         addMessage(
             reply,
-            "bot"
+            "bot",
+            Array.isArray(data.sources) ? data.sources : []
         );
 
 
@@ -8147,7 +8542,8 @@ async function sendMessage(){
 
 function addMessage(
     text,
-    type
+    type,
+    sources=[]
 ){
 
 
@@ -8191,6 +8587,44 @@ function addMessage(
         message
     );
 
+
+    if(type === "bot" && Array.isArray(sources) && sources.length > 0){
+
+        const sourceBox = document.createElement("div");
+        sourceBox.className = "bot-message";
+        sourceBox.style.fontSize = "12px";
+        sourceBox.style.marginTop = "6px";
+
+        const heading = document.createElement("strong");
+        heading.innerText = "Reviewed sources";
+        sourceBox.appendChild(heading);
+
+        const list = document.createElement("ul");
+        list.style.margin = "6px 0 0 18px";
+        list.style.padding = "0";
+
+        sources.forEach((source) => {
+            if(!source || typeof source.title !== "string" ||
+               typeof source.url !== "string" ||
+               !source.url.startsWith("https://")){
+                return;
+            }
+
+            const item = document.createElement("li");
+            const link = document.createElement("a");
+            link.innerText = source.title;
+            link.href = source.url;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            item.appendChild(link);
+            list.appendChild(item);
+        });
+
+        if(list.children.length > 0){
+            sourceBox.appendChild(list);
+            box.appendChild(sourceBox);
+        }
+    }
 
 
     box.scrollTop =
@@ -8560,127 +8994,215 @@ const articles = {
                 url: "https://www.nichd.nih.gov/health/topics/pcos/researchinfo"
             }
         ]
+    },
+
+    wellbeing: {
+        title: "PCOS & Emotional Well-Being",
+        readTime: "5 min read",
+        preview: "PCOS can affect more than physical health. Emotional well-being deserves attention too.",
+        content: `
+            <h3>Emotional well-being matters</h3>
+            <p>Living with ongoing symptoms or uncertainty can be stressful. People with PCOS may experience concerns about mood, body image, sleep, or how symptoms affect daily life. Experiences differ, and no single emotional response is universal.</p>
+            <h3>Finding support</h3>
+            <p>Talking with a trusted person, healthcare professional, or qualified mental health professional may help. Support should be respectful and should not blame someone for having a health condition.</p>
+            <h3>When to ask for help</h3>
+            <p>If worry, sadness, or stress is affecting everyday activities, consider discussing it with a healthcare professional. Emotional health is a valid part of overall health care.</p>
+        `,
+        takeaways: [
+            "Emotional well-being is an important part of PCOS care.",
+            "People's experiences with PCOS are different.",
+            "Support from trusted people and qualified professionals can be helpful."
+        ],
+        resources: [
+            { type: "Health information", name: "Office on Women's Health: PCOS", description: "Patient-friendly information about PCOS and its effects.", url: "https://womenshealth.gov/a-z-topics/polycystic-ovary-syndrome" },
+            { type: "Health information", name: "NIMH: Caring for Your Mental Health", description: "General information about mental health and finding support.", url: "https://www.nimh.nih.gov/health/topics/caring-for-your-mental-health" }
+        ]
+    },
+
+    tests: {
+        title: "Understanding PCOS Tests",
+        readTime: "6 min read",
+        preview: "There is no single test that independently confirms PCOS in every person.",
+        content: `
+            <h3>Why tests may be considered</h3>
+            <p>A healthcare professional may use medical history, symptoms, examination when appropriate, and selected tests to evaluate possible PCOS and consider other explanations for symptoms.</p>
+            <h3>Blood tests</h3>
+            <p>Depending on the individual situation, blood tests may be used to assess hormone levels or check for other conditions. Which tests are useful can vary.</p>
+            <h3>Ultrasound</h3>
+            <p>Ultrasound may be considered in some evaluations, but it is not required in every situation. Test results should be interpreted alongside age, symptoms, medical history, and clinical guidance.</p>
+            <h3>Questions about results</h3>
+            <p>People can ask why a test is being recommended, what the result can and cannot show, and whether follow-up is needed. Avoid interpreting an isolated result without professional context.</p>
+        `,
+        takeaways: [
+            "PCOS evaluation may involve more than one type of information.",
+            "The tests used depend on the person's circumstances.",
+            "A healthcare professional should explain results in context."
+        ],
+        resources: [
+            { type: "Health information", name: "NICHD: Diagnosing PCOS", description: "Explains how healthcare professionals may evaluate PCOS.", url: "https://www.nichd.nih.gov/health/topics/pcos/conditioninfo/diagnose" },
+            { type: "International guideline", name: "2023 International Evidence-Based Guideline", description: "Evidence-based recommendations for PCOS assessment and management.", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC10505534/" }
+        ]
+    },
+
+    appointment: {
+        title: "Preparing for an Appointment",
+        readTime: "4 min read",
+        preview: "A little preparation can help you use appointment time for the questions that matter to you.",
+        content: `
+            <h3>Before the appointment</h3>
+            <p>Consider writing down the main concerns you want to discuss. You may wish to note symptom patterns, when changes began, questions about your menstrual cycle, and any medicines or supplements you take.</p>
+            <h3>Questions you might ask</h3>
+            <ul>
+                <li>What could be contributing to the symptoms I have noticed?</li>
+                <li>Are there tests you recommend, and what would they help clarify?</li>
+                <li>What options are available for my concerns?</li>
+                <li>When should I follow up?</li>
+                <li>Are there reliable resources you recommend?</li>
+            </ul>
+            <h3>During and after the visit</h3>
+            <p>It is okay to ask for an explanation in everyday language or to ask for information in writing. After the appointment, you can review the plan and contact the healthcare team if something is unclear.</p>
+        `,
+        takeaways: [
+            "Write down your most important questions before the visit.",
+            "Ask what tests and recommendations mean for your situation.",
+            "You can request clarification or written instructions."
+        ],
+        resources: [
+            { type: "Health information", name: "MedlinePlus: Talking With Your Doctor", description: "Tips for preparing for and taking part in healthcare visits.", url: "https://medlineplus.gov/ency/patientinstructions/000456.htm" },
+            { type: "Health information", name: "Office on Women's Health: PCOS", description: "Overview of PCOS symptoms, diagnosis, and treatment.", url: "https://womenshealth.gov/a-z-topics/polycystic-ovary-syndrome" }
+        ]
+    },
+
+    myths: {
+        title: "PCOS Myths & Facts",
+        readTime: "5 min read",
+        preview: "PCOS is complex, and common assumptions do not describe everyone's experience.",
+        content: `
+            <h3>Myth: Everyone with PCOS has the same symptoms</h3>
+            <p>Fact: PCOS varies from person to person. Symptoms, hormone patterns, and health needs are not identical.</p>
+            <h3>Myth: PCOS can be identified from appearance alone</h3>
+            <p>Fact: Appearance alone cannot establish a diagnosis. Evaluation requires appropriate medical assessment.</p>
+            <h3>Myth: PCOS means someone cannot become pregnant</h3>
+            <p>Fact: PCOS can affect ovulation, but it does not mean pregnancy is impossible. Fertility experiences and care options vary.</p>
+            <h3>Myth: One lifestyle plan works for everyone</h3>
+            <p>Fact: Support and treatment should be individualized. People deserve care that considers their circumstances and preferences.</p>
+        `,
+        takeaways: [
+            "PCOS symptoms and experiences vary widely.",
+            "A diagnosis cannot be made from appearance alone.",
+            "PCOS does not determine one person's fertility outcome."
+        ],
+        resources: [
+            { type: "Health information", name: "Office on Women's Health: PCOS", description: "Patient-friendly information about PCOS.", url: "https://womenshealth.gov/a-z-topics/polycystic-ovary-syndrome" },
+            { type: "Medical reference", name: "MedlinePlus: Polycystic Ovary Syndrome", description: "An overview of PCOS and related health information.", url: "https://medlineplus.gov/polycysticovarysyndrome.html" }
+        ]
     }
 };
 
 
-function showArticle(topic){
+let currentArticle = null;
 
+function showArticle(topic) {
     const article = articles[topic];
-    let recent =
+    if (!article) return;
 
-    JSON.parse(
+    currentArticle = topic;
+    localStorage.setItem("lastArticle", topic);
 
-    localStorage.getItem(
-
-    "recentArticles"
-
-    )
-
-    ) || [];
-
-    recent = recent.filter(
-
-    item=>item!==topic
-
-    );
-
+    let recent = JSON.parse(localStorage.getItem("recentArticles") || "[]");
+    recent = recent.filter(item => item !== topic);
     recent.unshift(topic);
+    recent = recent.slice(0, 5);
+    localStorage.setItem("recentArticles", JSON.stringify(recent));
 
-    recent = recent.slice(0,5);
+    document.getElementById("article-box").style.display = "block";
+    document.getElementById("article-title").textContent = article.title;
+    document.getElementById("article-reading").textContent = "📖 " + article.readTime;
+    document.getElementById("article-preview").textContent = article.preview;
+    // Article HTML is authored in this file; do not wrap it in extra paragraph tags.
+    document.getElementById("article-text").innerHTML = article.content;
 
-    localStorage.setItem(
+    const takeaways = document.getElementById("article-takeaways");
+    takeaways.replaceChildren();
+    article.takeaways.forEach(item => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        takeaways.appendChild(li);
+    });
 
-    "recentArticles",
+    const links = document.getElementById("article-links");
+    links.replaceChildren();
+    article.resources.forEach(resource => {
+        const container = document.createElement("div");
+        container.className = "resource-item";
+        const type = document.createElement("p");
+        type.className = "resource-type";
+        type.textContent = resource.type;
+        const link = document.createElement("a");
+        link.className = "resource-link";
+        link.href = resource.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "🌐 " + resource.name;
+        const description = document.createElement("p");
+        description.className = "resource-description";
+        description.textContent = resource.description;
+        container.append(type, link, description);
+        links.appendChild(container);
+    });
 
-    JSON.stringify(recent)
+    const completed = JSON.parse(localStorage.getItem("completedArticles") || "[]");
+    document.getElementById("complete-button").textContent = completed.includes(topic)
+        ? "✓ Completed" : "✅ Mark as Read";
+    document.getElementById("complete-button").onclick = markArticleRead;
+    document.getElementById("favorite-button").onclick = toggleFavorite;
 
-    );
-
+    updateFavorites();
     updateRecentlyViewed();
+    updateContinueReading();
+    document.getElementById("article-box").scrollIntoView({ behavior: "smooth", block: "start" });
+}
 
-    if(!article){
-        return;
+function getStoredList(key) {
+    try {
+        const value = JSON.parse(localStorage.getItem(key) || "[]");
+        return Array.isArray(value) ? value : [];
+    } catch (error) {
+        return [];
     }
+}
 
-    document.getElementById("article-box").style.display="block";
+function toggleFavorite() {
+    if (!currentArticle) return;
+    let favorites = getStoredList("favoriteArticles");
+    if (favorites.includes(currentArticle)) {
+        favorites = favorites.filter(item => item !== currentArticle);
+    } else {
+        favorites.push(currentArticle);
+    }
+    localStorage.setItem("favoriteArticles", JSON.stringify(favorites));
+    updateFavorites();
+}
 
-    document.getElementById("article-title").innerText =
-        article.title;
-
-    document.getElementById("article-reading").innerText =
-        "📖 " + article.readTime;
-
-    document.getElementById("article-preview").innerHTML =
-        "<p>" + article.preview + "</p>";
-
-    document.getElementById("article-text").innerHTML =
-        article.content
-            .trim()
-        .split("\n\n")
-        .map(p=>`<p>${p}</p>`)
-        .join("");
-
-    const takeaways =
-        document.getElementById("article-takeaways");
-
-    takeaways.innerHTML="";
-
-    article.takeaways.forEach(item=>{
-
-        takeaways.innerHTML += `<li>${item}</li>`;
-
+function updateFavorites() {
+    const section = document.getElementById("favorites-section");
+    const list = document.getElementById("favorite-list");
+    if (!section || !list) return;
+    const favorites = getStoredList("favoriteArticles").filter(key => articles[key]);
+    section.style.display = favorites.length ? "block" : "none";
+    list.replaceChildren();
+    favorites.forEach(key => {
+        const button = document.createElement("button");
+        button.className = "library-btn recent-item";
+        button.textContent = articles[key].title;
+        button.onclick = () => showArticle(key);
+        list.appendChild(button);
     });
-
-    
-const links = document.getElementById("article-links");
-
-links.innerHTML = "";
-
-article.resources.forEach(resource => {
-    const link = document.createElement("a");
-
-    link.className = "resource-link";
-    link.href = resource.url;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.textContent = "🌐 " + resource.name;
-
-    const type = document.createElement("p");
-    type.textContent = resource.type;
-    type.className = "resource-type";
-
-    const description = document.createElement("p");
-    description.textContent = resource.description;
-    description.className = "resource-description";
-
-    const container = document.createElement("div");
-    container.className = "resource-item";
-
-    container.appendChild(type);
-    container.appendChild(link);
-    container.appendChild(description);
-
-    links.appendChild(container);
-    });
-
-    document
-        .getElementById("article-box")
-        .scrollIntoView({
-            behavior:"smooth"
-        });
-    document
-
-.getElementById(
-
-"complete-button"
-
-)
-
-.onclick =
-
-markArticleRead;
-
+    const favoriteButton = document.getElementById("favorite-button");
+    if (favoriteButton && currentArticle) {
+        favoriteButton.textContent = favorites.includes(currentArticle)
+            ? "★ Saved to Favorites" : "⭐ Save Article";
+    }
 }
 
 
@@ -8878,6 +9400,99 @@ window.addEventListener(
 
     }
 );
+
+
+
+
+/* ======================================================
+   APPOINTMENT PREPARATION TOOL
+====================================================== */
+let appointmentTrackerEntries = [];
+
+async function loadAppointmentHistory(){
+  const status = document.getElementById("appt-history-status");
+  if(status) status.textContent = "Loading your saved symptom entries...";
+  try {
+    const response = await fetch("/api/tracker", {credentials:"same-origin"});
+    if(response.status === 401){
+      if(status) status.textContent = "Please log in again to load your private tracker history.";
+      return;
+    }
+    if(!response.ok) throw new Error("Could not load tracker history.");
+    const data = await response.json();
+    appointmentTrackerEntries = Array.isArray(data) ? data.slice(-20) : [];
+    if(status) status.textContent = appointmentTrackerEntries.length
+      ? `${appointmentTrackerEntries.length} recent tracker entr${appointmentTrackerEntries.length===1?"y":"ies"} ready to include in your report.`
+      : "No saved tracker entries yet. You can still create a summary using the information above.";
+  } catch(error) {
+    console.error("Appointment history:", error);
+    if(status) status.textContent = "Could not load tracker history. You can still create your summary manually.";
+  }
+}
+
+function appointmentEscape(value){
+  return String(value ?? "").replace(/[&<>\"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'\"':"&quot;","'":"&#39;"}[ch]));
+}
+
+function printAppointmentSummary(){
+  const val = id => document.getElementById(id)?.value?.trim() || "Not provided";
+  const questions = [...document.querySelectorAll(".appt-question:checked")].map(el=>el.value);
+  const custom = val("appt-custom-questions");
+  if(custom !== "Not provided") questions.push(custom);
+  const rows = appointmentTrackerEntries.map(entry => `
+    <tr><td>${appointmentEscape(entry.date || "")}</td><td>${appointmentEscape(entry.period_start || "")}${entry.period_end ? " – "+appointmentEscape(entry.period_end) : ""}</td><td>${appointmentEscape(entry.pain ?? "")}</td><td>${appointmentEscape(entry.acne || "")}</td><td>${appointmentEscape(entry.mood || "")}</td><td>${appointmentEscape(entry.energy ?? "")}</td><td>${appointmentEscape(entry.sleep ?? "")}</td><td>${appointmentEscape(entry.medication || "")}</td><td>${appointmentEscape(entry.notes || "")}</td></tr>`).join("");
+  const report = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>PCOS Compass Appointment Summary</title><style>body{font-family:Arial,sans-serif;color:#30283a;line-height:1.5;margin:32px}h1,h2{color:#7046a8}h1{font-size:25px}h2{font-size:18px;margin-top:24px}p{white-space:pre-wrap}.meta{color:#555}table{width:100%;border-collapse:collapse;font-size:11px}th,td{border:1px solid #ccc;padding:6px;text-align:left;vertical-align:top}th{background:#f1eafa}.note{font-size:12px;color:#555;margin-top:24px}@media print{body{margin:15mm}button{display:none}}</style></head><body><h1>PCOS Compass — Appointment Preparation Summary</h1><p class="meta">Prepared on ${new Date().toLocaleDateString()} | Appointment date: ${appointmentEscape(val("appt-date"))}</p><p><strong>Healthcare professional / clinic:</strong> ${appointmentEscape(val("appt-provider"))}</p><h2>Main reason for visit</h2><p>${appointmentEscape(val("appt-main-concern"))}</p><h2>Symptoms or changes to discuss</h2><p>${appointmentEscape(val("appt-symptoms"))}</p><h2>Medications and supplements</h2><p>${appointmentEscape(val("appt-medications"))}</p><h2>Relevant health history / previous tests</h2><p>${appointmentEscape(val("appt-history"))}</p><h2>Questions for my healthcare professional</h2>${questions.length?`<ul>${questions.map(q=>`<li>${appointmentEscape(q)}</li>`).join("")}</ul>`:"<p>No questions added.</p>"}<h2>Recent symptom tracker entries</h2>${rows?`<table><thead><tr><th>Date</th><th>Period</th><th>Pain</th><th>Acne</th><th>Mood</th><th>Energy</th><th>Sleep</th><th>Medication</th><th>Notes</th></tr></thead><tbody>${rows}</tbody></table>`:"<p>No tracker entries loaded.</p>"}<p class="note">This document is a user-prepared record for discussion. It is not a diagnosis or medical recommendation. Review for accuracy and choose what information to share.</p><script>window.onload=()=>window.print()<\/script></body></html>`;
+  const popup = window.open("", "_blank");
+  if(!popup){ alert("Please allow pop-ups for this site to print your summary."); return; }
+  popup.document.open(); popup.document.write(report); popup.document.close();
+}
+
+
+/* ==========================
+   COMMUNITY RESOURCE DIRECTORY FILTERS
+========================== */
+function initializeCommunityResourceDirectory() {
+    const searchInput = document.getElementById("resource-search");
+    const categorySelect = document.getElementById("resource-category");
+    const grid = document.getElementById("community-resource-grid");
+    const emptyState = document.getElementById("resource-empty-state");
+    const resultsCount = document.getElementById("resource-results-count");
+
+    if (!searchInput || !categorySelect || !grid) return;
+
+    const cards = Array.from(grid.querySelectorAll(".community-resource-card"));
+
+    function filterResources() {
+        const query = searchInput.value.trim().toLowerCase();
+        const category = categorySelect.value;
+        let visibleCount = 0;
+
+        cards.forEach(card => {
+            const searchableText = (
+                (card.dataset.resourceSearch || "") + " " + card.textContent
+            ).toLowerCase();
+            const matchesQuery = !query || searchableText.includes(query);
+            const matchesCategory =
+                category === "all" || card.dataset.resourceCategory === category;
+            const isVisible = matchesQuery && matchesCategory;
+
+            card.hidden = !isVisible;
+            if (isVisible) visibleCount += 1;
+        });
+
+        if (emptyState) emptyState.style.display = visibleCount ? "none" : "block";
+        if (resultsCount) {
+            resultsCount.textContent =
+                `Showing ${visibleCount} of ${cards.length} resources`;
+        }
+    }
+
+    searchInput.addEventListener("input", filterResources);
+    categorySelect.addEventListener("change", filterResources);
+    filterResources();
+}
+
+document.addEventListener("DOMContentLoaded", initializeCommunityResourceDirectory);
 
 
 </script>

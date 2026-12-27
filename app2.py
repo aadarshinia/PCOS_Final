@@ -13,8 +13,8 @@ from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
-from pydantic import BaseModel
-from typing import List, Optional, Dict, Any
+from pydantic import BaseModel, Field
+from typing import List, Optional, Dict, Any, Literal
 from groq import Groq
 from dotenv import load_dotenv
 from sqlalchemy.orm import Session
@@ -191,11 +191,13 @@ class SymptomEntry(BaseModel):
     notes: str = ""
 
 class ChatMessage(BaseModel):
-    role: str
-    content: str
+    # Only user/assistant turns are accepted; clients cannot inject system prompts.
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=500)
 
 class ChatRequest(BaseModel):
-    messages: List[ChatMessage]
+    # Keep the request small and bounded to control cost and prompt injection surface.
+    messages: List[ChatMessage] = Field(min_length=1, max_length=12)
 class SignupRequest(BaseModel):
     name: str
     email: str
@@ -633,63 +635,121 @@ def clear_symptoms(
 def chat_assistant(
     request: ChatRequest,
     current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db),
 ):
-    """
-    AI Educational Health Assistant powered by Groq (llama-3.3-70b-versatile).
-    Injects recent user symptom history directly into the system prompt for contextualized answers.
+    """Provide educational PCOS information grounded in a small reviewed source library.
+
+    Privacy: symptom tracker records are NOT queried or sent to the AI provider.
+    Only the chat messages deliberately submitted by the user are sent to Groq.
     """
     if not client:
-        raise HTTPException(status_code=500, detail="Groq API key missing. Please check your .env file.")
+        raise HTTPException(
+            status_code=503,
+            detail="The AI assistant is temporarily unavailable. Please try again later."
+        )
 
-    recent_entries = (
-    db.query(SymptomEntryDB)
-    .filter(SymptomEntryDB.user_id == current_user.id)
-    .order_by(SymptomEntryDB.id.desc())
-    .limit(5)
-    .all()
-    )
-    if recent_entries:
-        recent_entries.reverse()
+    # Import locally so the rest of the app can still start if this module is missing;
+    # fail clearly at request time rather than silently running ungrounded.
+    try:
+        from pcos_knowledge_base import retrieve_knowledge
+        latest_user_message = next(
+            message.content
+            for message in reversed(request.messages)
+            if message.role == "user"
+        )
+        retrieved = retrieve_knowledge(latest_user_message, limit=4)
+    except Exception:
+        raise HTTPException(
+            status_code=503,
+            detail="The educational knowledge library is unavailable. Please try again later."
+        )
 
-        recent_data = [
-            symptom_to_dict(entry)
-            for entry in recent_entries
-        ]
-
-        df = pd.DataFrame(recent_data)
-        user_context = df.to_string(index=False)
+    if not retrieved:
+        source_context = (
+            "No directly relevant excerpt was found in the reviewed source library. "
+            "Do not invent citations or present unsupported clinical specifics. "
+            "Give only cautious general educational guidance and recommend an appropriate clinician for personal decisions."
+        )
+        sources = []
     else:
-        user_context = "No symptom tracking history recorded yet."
+        source_blocks = []
+        sources_by_id = {}
+        for item in retrieved:
+            source_id = item["source_id"]
+            source_blocks.append(
+                f"[{source_id}] {item['title']}\n"
+                f"Reviewed excerpt: {item['excerpt']}"
+            )
+            sources_by_id[source_id] = {
+                "source_id": source_id,
+                "title": item["title"],
+                "url": item["url"],
+            }
+        source_context = "\n\n".join(source_blocks)
+        sources = list(sources_by_id.values())
 
     system_prompt = {
         "role": "system",
         "content": (
-            "You are a helpful PCOS educational AI assistant.\n"
-            "Your knowledge base aligns with clinical guidelines from: International Evidence-based Guideline for PCOS, NHS, NICE, ACOG, WHO, and the Endocrine Society.\n\n"
-            f"The user's recent symptom tracker history is:\n{user_context}\n\n"
-            "Strict Guidelines:\n"
-            "1. Provide clear, evidence-based educational explanations.\n"
-            "2. Never issue a medical diagnosis.\n"
-            "3. Never declare that the user definitely has or does not have PCOS.\n"
-            "4. Acknowledge medical limitations when data or evidence is unclear.\n"
-            "5. Encourage medical consultation with a healthcare provider for diagnosis or treatment decisions.\n"
-            "6. Reference the user's symptom history only to tailor educational insights."
+            "You are PCOS Compass, an educational health-information assistant. "
+            "You are not a clinician and do not provide diagnosis, individualized treatment, or emergency care.\n\n"
+            "SOURCE-GROUNDING RULES:\n"
+            "1. Use the reviewed excerpts below as your primary evidence for PCOS-specific claims.\n"
+            "2. Cite relevant statements using the exact source IDs in square brackets, such as [S1]. "
+            "Never invent a source ID or citation.\n"
+            "3. If the excerpts do not answer the question, say that the reviewed library does not cover it; "
+            "do not pretend that you checked a guideline or medical record.\n"
+            "4. Distinguish established guidance from uncertainty. Do not invent statistics, lab cutoffs, "
+            "medication doses, or treatment instructions.\n\n"
+            "HEALTH AND SAFETY RULES:\n"
+            "5. Never diagnose PCOS or say that the user definitely has or does not have it.\n"
+            "6. Be especially careful with adolescents: explain that puberty can affect cycles and symptoms; "
+            "do not apply adult diagnostic criteria to adolescents. The reviewed adolescent guidance says "
+            "adolescent diagnosis requires both menstrual irregularity (defined by time since first period) "
+            "and clinical/biochemical hyperandrogenism after considering other causes; ultrasound appearance "
+            "and AMH should not be used to diagnose PCOS in adolescents.\n"
+            "7. Do not recommend starting, stopping, or changing medication or supplements. Explain concepts "
+            "at a high level and suggest discussing personal decisions with a qualified healthcare professional.\n"
+            "8. Use respectful, non-stigmatizing language. Do not shame bodies, weight, food, or symptoms. "
+            "Do not prescribe restrictive diets or intense exercise.\n"
+            "9. For urgent or severe symptoms, advise the user to tell a trusted adult and seek prompt medical help; "
+            "if they may be in immediate danger, contact local emergency services.\n"
+            "10. Do not ask for identifying information. Remind users not to share names, addresses, school details, "
+            "or other identifying information in chat.\n\n"
+            "RESPONSE STYLE:\n"
+            "11. Use clear, age-appropriate language. Start with a direct answer, then explain briefly.\n"
+            "12. When useful, suggest questions the user could ask a healthcare professional.\n"
+            "13. Keep answers concise but complete. Include a short educational-information disclaimer when the "
+            "question involves personal symptoms, diagnosis, or treatment.\n\n"
+            "REVIEWED KNOWLEDGE EXCERPTS:\n"
+            f"{source_context}"
         )
     }
 
-    full_messages = [system_prompt] + [m.dict() for m in request.messages]
+    # The validated schema excludes system/developer roles. Keep only a short recent window.
+    conversation = [message.model_dump() for message in request.messages[-10:]]
+    full_messages = [system_prompt] + conversation
 
     try:
         response = client.chat.completions.create(
             model="llama-3.3-70b-versatile",
             messages=full_messages,
-            temperature=0.3,
-            max_tokens=700,
+            temperature=0.2,
+            max_tokens=800,
         )
-        return {"reply": response.choices[0].message.content}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        reply = response.choices[0].message.content or (
+            "I couldn't generate a response. Please try rephrasing your question."
+        )
+        return {
+            "reply": reply,
+            "sources": sources,
+            "privacy": "Only the messages you send in this chat are shared with the AI provider. Your symptom-tracker entries are not automatically included.",
+        }
+    except Exception:
+        # Avoid returning provider exception details or request content to the browser.
+        raise HTTPException(
+            status_code=502,
+            detail="The AI service could not complete your request. Please try again later."
+        )
 
 
 # =========================================================
