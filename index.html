@@ -4055,8 +4055,6 @@ placeholder="Hours slept">
 Acne Severity
 </label>
 
-
-
 <select id="tracker-acne">
 
 
@@ -4129,14 +4127,6 @@ Low
 
 
 </div>
-
-
-
-
-
-
-
-
 
 <!-- NOTES -->
 
@@ -8456,7 +8446,7 @@ async function sendMessage(){
                 JSON.stringify({
 
                     messages:
-                    chatHistory
+                    chatHistory.slice(-10)
 
                 })
 
@@ -8467,9 +8457,25 @@ async function sendMessage(){
 
         if(!response.ok){
 
-            throw new Error(
-                "Chat failed"
-            );
+            let errorMessage =
+                "The AI assistant is temporarily unavailable. Please try again later.";
+
+        if (response.status === 503) {
+            errorMessage =
+                "The AI assistant is not configured yet. Please check the AI service configuration.";
+        }
+
+        else if (response.status === 401) {
+            errorMessage =
+                "Your session has expired. Please log in again.";
+        }
+
+        else if (response.status === 422) {
+            errorMessage =
+                "Your message could not be processed. Please try again.";
+        }
+
+        throw new Error(errorMessage);
 
         }
 
@@ -8515,20 +8521,16 @@ async function sendMessage(){
 
     catch(error){
 
-
-        console.error(
-            error
-        );
-
+        console.error(error);
 
         removeTypingIndicator();
 
-
-
         addMessage(
+            error.message ||
             "I'm having trouble connecting right now. Please try again.",
             "bot"
         );
+        
 
 
     }

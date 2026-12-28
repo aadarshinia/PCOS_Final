@@ -15,7 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from typing import List, Optional, Dict, Any, Literal
-from groq import Groq
+from openai import OpenAI
 from dotenv import load_dotenv
 from sqlalchemy.orm import Session
 from fastapi import Depends
@@ -95,9 +95,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Initialize Groq Client
-GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
-client = Groq(api_key=GROQ_API_KEY) if GROQ_API_KEY else None
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
+client = OpenAI(api_key=OPENAI_API_KEY) if OPENAI_API_KEY else None
 
 # In-memory storage for symptom tracking (session store)
 
@@ -193,7 +192,7 @@ class SymptomEntry(BaseModel):
 class ChatMessage(BaseModel):
     # Only user/assistant turns are accepted; clients cannot inject system prompts.
     role: Literal["user", "assistant"]
-    content: str = Field(min_length=1, max_length=500)
+    content: str = Field(min_length=1, max_length=4000)
 
 class ChatRequest(BaseModel):
     # Keep the request small and bounded to control cost and prompt injection surface.
@@ -639,8 +638,24 @@ def chat_assistant(
     """Provide educational PCOS information grounded in a small reviewed source library.
 
     Privacy: symptom tracker records are NOT queried or sent to the AI provider.
-    Only the chat messages deliberately submitted by the user are sent to Groq.
+    Only the chat messages deliberately submitted by the user are sent to the AI provider.
     """
+    if any(
+        message.role == "user" and len(message.content) > 500
+        for message in request.messages
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="Messages cannot exceed 500 characters."
+        )
+    if not any(
+        message.role == "user"
+        for message in request.messages
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="Please send a question before requesting a response."
+        )
     if not client:
         raise HTTPException(
             status_code=503,
@@ -731,10 +746,10 @@ def chat_assistant(
 
     try:
         response = client.chat.completions.create(
-            model="llama-3.3-70b-versatile",
+            model="gpt-4.1-mini",
             messages=full_messages,
             temperature=0.2,
-            max_tokens=800,
+            max_completion_tokens=800,
         )
         reply = response.choices[0].message.content or (
             "I couldn't generate a response. Please try rephrasing your question."
